@@ -1,872 +1,367 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#07131e">
-<title>Air Hockey</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10151e">
+<title>ایرهاکی | Pixel Arcade</title>
 <style>
-*{box-sizing:border-box}
-
-html,body{
- margin:0;
- width:100%;
- height:100%;
- overflow:hidden;
- background:#07131e;
- color:#effcff;
- font-family:Tahoma,Arial,sans-serif;
-}
-
-button{
- font:inherit;
- color:#efffff;
- background:#15394a;
- border:1px solid #3b8492;
- border-radius:12px;
- padding:12px 18px;
- font-weight:bold;
- min-height:46px;
- cursor:pointer;
- transition:.15s;
-}
-
-button:active{transform:scale(.97)}
-
-button.primary{
- background:#087e8b;
- border-color:#55d5da;
-}
-
-.app{
- width:100%;
- height:100dvh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:15px;
-}
-
-.menu{
- width:min(100%,520px);
- padding:30px;
- border:1px solid #285365;
- border-radius:24px;
- background:linear-gradient(150deg,#102b3a,#091b28);
- box-shadow:0 24px 80px #0009;
- text-align:center;
-}
-
-.brand-icon{
- width:76px;
- height:76px;
- margin:0 auto 18px;
- display:grid;
- place-items:center;
- border-radius:24px;
- background:linear-gradient(145deg,#20a8b2,#07566b);
- font-size:38px;
-}
-
-h1{font-size:32px;margin:0}
-
-.subtitle{
- color:#91aeba;
- font-size:13px;
- margin:10px 0 26px;
-}
-
-.menu-score{
- margin:0 auto 22px;
- padding:12px 18px;
- width:max-content;
- border:1px solid #285365;
- border-radius:13px;
- background:#0a1e2b;
- font-weight:bold;
-}
-
-.menu-actions{
- display:grid;
- gap:10px;
-}
-
-.menu-note{
- margin-top:20px;
- color:#91aeba;
- font-size:12px;
- line-height:2;
-}
-
-.difficulty{
- position:fixed;
- inset:0;
- z-index:10;
- display:none;
- align-items:center;
- justify-content:center;
- flex-direction:column;
- gap:15px;
- padding:20px;
- background:linear-gradient(150deg,#102b3a,#06131f);
- text-align:center;
-}
-
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
+:root{--bg:#10151e;--panel:#202a38;--ink:#080b10;--text:#f4f4e8;--muted:#aebfce;--green:#48d477;--yellow:#f5ce48;--red:#ed5757;--blue:#55b9d2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#29394b 0%,#141c28 62%,#090e16 100%);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+button{appearance:none;border:3px solid var(--ink);border-radius:8px;min-height:48px;padding:11px 15px;background:linear-gradient(180deg,#647b91,#40546a);color:#fff;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 5px 0 #05080d,0 8px 13px #0008;transition:transform .1s,filter .1s,box-shadow .1s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #05080d,0 3px 6px #0008}
+button:hover{filter:brightness(1.12)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.app{width:100%;height:100dvh;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px}
+.menu{position:relative;width:min(100%,470px);max-height:calc(100dvh - 24px);overflow:auto;padding:26px 22px;text-align:center;border:4px solid var(--ink);border-radius:12px;background:linear-gradient(145deg,#34465a,#1b2635 65%,#111923);box-shadow:0 8px 0 #05080d,0 15px 0 #111925,0 25px 45px #000b}
+.menu:before{content:"";position:absolute;inset:8px;border:2px solid #8293a044;pointer-events:none}
+.brand-icon{width:72px;height:72px;margin:0 auto 13px;display:grid;place-items:center;border:4px solid var(--ink);border-radius:12px;background:linear-gradient(145deg,#53d7dc,#147d94);font-size:37px;box-shadow:0 5px 0 #05080d,0 8px 18px #0008}
+h1{margin:8px 0 0;font-family:'Silkscreen',Tahoma,sans-serif;font-size:clamp(21px,6vw,29px);color:#fff;text-shadow:3px 3px 0 #080b10,5px 5px 0 #0008}
+.subtitle{margin:8px 0 20px;color:#bdcbd8;font-size:13px}
+.menu-score{width:max-content;max-width:100%;margin:0 auto 20px;padding:11px 18px;border:3px solid var(--ink);border-radius:8px;background:#101923;box-shadow:0 4px 0 #05080d,inset 0 2px 5px #0008;font-weight:bold}
+.menu-actions{display:grid;gap:13px}
+.menu-actions button{width:100%;min-height:54px;font-family:'Silkscreen',Tahoma,sans-serif;font-size:11px}
+button.primary{background:linear-gradient(180deg,#56dc8a,#239c58);color:#07180e;box-shadow:0 5px 0 #07542d,0 8px 12px #0008}
+button.gyro-button{background:linear-gradient(180deg,#5e9be0,#3266a5);box-shadow:0 5px 0 #173a65,0 8px 12px #0008}
+.menu-note{margin:19px 0 0;color:#aebfce;font-size:11px;line-height:2}
+.difficulty{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;flex-direction:column;gap:15px;padding:20px;background:radial-gradient(ellipse at center,#28394c,#111923 75%);text-align:center}
 .difficulty.show{display:flex}
-
-.difficulty h2{
- font-family:Arial;
- font-size:29px;
- letter-spacing:3px;
-}
-
-.difficulty p{color:#91aeba}
-
-.difficulty button{
- width:min(270px,85vw);
- font-size:20px;
- padding:16px;
-}
-
-.easy{
- border:2px solid #39d98a;
- color:#69f5ac;
- background:#123a2c;
-}
-
-.normal{
- border:2px solid #e5c34c;
- color:#ffe078;
- background:#403817;
-}
-
-.hard{
- border:2px solid #e45a65;
- color:#ff858c;
- background:#421d27;
-}
-
-.game{
- display:none;
- width:min(100%,760px);
- height:100%;
- flex-direction:column;
- justify-content:center;
- gap:10px;
-}
-
-body.playing .menu{display:none}
-body.playing .game{display:flex}
-
-.game-top{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:8px;
-}
-
-.score{
- background:#132b3d;
- border:1px solid #2c596b;
- border-radius:12px;
- padding:10px 14px;
- font-weight:bold;
- white-space:nowrap;
-}
-
-.game-actions{
- display:flex;
- gap:7px;
-}
-
-.game-actions button{
- min-height:40px;
- padding:8px 10px;
- font-size:12px;
-}
-
-.stage{
- position:relative;
- width:100%;
- max-height:calc(100dvh - 115px);
- aspect-ratio:800/1050;
- margin:auto;
- border:2px solid #397f8e;
- border-radius:18px;
- overflow:hidden;
- background:#06121d;
- box-shadow:0 10px 35px #0008;
-}
-
-canvas{
- display:block;
- width:100%;
- height:100%;
- touch-action:none;
-}
-
-.goal-banner{
- position:absolute;
- top:18px;
- left:50%;
- transform:translateX(-50%);
- z-index:5;
- padding:12px 25px;
- border-radius:14px;
- background:#061522ef;
- border:2px solid #a8ffff;
- color:white;
- text-align:center;
- font:bold 25px Arial;
- opacity:0;
- visibility:hidden;
- transition:.2s;
- pointer-events:none;
-}
-
-.goal-banner.show{
- opacity:1;
- visibility:visible;
-}
-
-.goal-banner small{
- display:block;
- font-size:11px;
- margin-top:5px;
- color:#a8e9ee;
-}
-
-#message{
- font-size:12px;
- color:#a9c2ce;
- text-align:center;
- min-height:18px;
-}
-
-@media(max-height:700px){
- .app{padding:5px}
- .game{gap:5px}
- .stage{
-  max-height:calc(100dvh - 90px);
-  width:auto;
-  height:calc(100dvh - 90px);
-  max-width:100%;
- }
- .menu{padding:20px}
-}
+.difficulty h2{margin:0;font-family:'Silkscreen',Tahoma,sans-serif;font-size:clamp(16px,5vw,24px);color:#fff;text-shadow:3px 3px 0 #080b10;letter-spacing:1px}
+.difficulty p{margin:0 0 5px;color:#bdcbd8;font-size:13px}
+.difficulty button{width:min(280px,86vw);min-height:56px;font-family:'Silkscreen',Tahoma,sans-serif;font-size:13px}
+.difficulty .easy{background:linear-gradient(180deg,#64e994,#259b54);color:#071b0e;box-shadow:0 6px 0 #07502a,0 10px 20px #0008}
+.difficulty .normal{background:linear-gradient(180deg,#ffe77a,#d4a929);color:#332300;box-shadow:0 6px 0 #74520b,0 10px 20px #0008}
+.difficulty .hard{background:linear-gradient(180deg,#ff7777,#c93645);color:#260606;box-shadow:0 6px 0 #711b26,0 10px 20px #0008}
+.difficulty #back{width:150px;min-height:44px;font-family:Tahoma,Arial,sans-serif;font-size:13px}
+.game{display:none;width:min(100%,760px);height:100%;min-height:0;flex-direction:column;justify-content:center;gap:9px}
+body.playing .menu{display:none}body.playing .game{display:flex}
+.game-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.score{padding:10px 13px;border:3px solid var(--ink);border-radius:8px;background:#101923;box-shadow:0 4px 0 #05080d;font-weight:bold;white-space:nowrap;font-size:13px}
+.game-actions{display:flex;gap:8px}
+.game-actions button{min-height:41px;padding:7px 10px;font-size:11px}
+#gyro-game{background:linear-gradient(180deg,#5e9be0,#3266a5);box-shadow:0 4px 0 #173a65}
+#restart-game{background:linear-gradient(180deg,#d58a54,#a95834);box-shadow:0 4px 0 #632d1a}
+.stage{position:relative;width:100%;max-height:calc(100dvh - 112px);aspect-ratio:800/1050;margin:auto;overflow:hidden;border:5px solid var(--ink);border-radius:12px;background:#06121d;box-shadow:0 7px 0 #05080d,0 15px 35px #000b}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.goal-banner{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:5;min-width:165px;padding:11px 22px;border-radius:9px;background:#061522ef;border:3px solid #a8ffff;color:#fff;text-align:center;font:bold 25px 'Silkscreen',Arial,sans-serif;opacity:0;visibility:hidden;transition:.18s;pointer-events:none;box-shadow:0 6px 20px #0009}
+.goal-banner.show{opacity:1;visibility:visible}.goal-banner small{display:block;font: bold 10px Tahoma,Arial,sans-serif;margin-top:5px;color:#a8e9ee}
+#message{min-height:19px;text-align:center;color:#c4d5e2;font-size:12px;line-height:1.7}
+@media(max-width:390px){.app{padding:7px}.menu{padding:22px 17px}.game-actions{gap:5px}.game-actions button{font-size:9px;padding:6px 7px}.score{font-size:11px;padding:8px 9px}}
+@media(max-height:700px){.app{padding:5px}.menu{padding:17px 18px}.brand-icon{width:55px;height:55px;font-size:29px;margin-bottom:8px}.menu-score{margin-bottom:12px}.menu-note{margin-top:12px}.game{gap:5px}.stage{max-height:calc(100dvh - 88px);width:auto;height:calc(100dvh - 88px);max-width:100%}}
 </style>
 </head>
-
 <body>
-
 <main class="app">
-
-<section class="menu">
-
+<section class="menu" aria-label="منوی اصلی">
  <div class="brand-icon">🏒</div>
-
- <h1>ایرهاکی</h1>
-
+ <h1>AIR HOCKEY</h1>
  <p class="subtitle">در برابر ربات بازی کن</p>
-
- <div class="menu-score">
- شما <span id="you">0</span>
- :
- <span id="botScore">0</span> ربات
- </div>
-
+ <div class="menu-score">شما <span id="you">0</span> : <span id="botScore">0</span> ربات</div>
  <div class="menu-actions">
-  <button id="start" class="primary">شروع بازی</button>
-  <button id="gyro">فعال‌سازی ژیروسکوپ</button>
+  <button id="start" class="primary">▶ START GAME</button>
+  <button id="gyro" class="gyro-button">GYROSCOPE / ژیروسکوپ</button>
  </div>
-
- <p class="menu-note">
- برای حرکت دسته انگشتت را روی نیمه پایین میز بکش.<br>
- کنترل لمسی همیشه فعال است.
- </p>
-
+ <p class="menu-note">برای حرکت دسته، انگشتت را روی نیمه پایین میز بکش.<br>کنترل لمسی همیشه فعال است.</p>
 </section>
 
-<div id="difficulty" class="difficulty">
-
- <h2>SELECT DIFFICULTY</h2>
-
+<div id="difficulty" class="difficulty" role="dialog" aria-modal="true" aria-labelledby="difficulty-title">
+ <h2 id="difficulty-title">SELECT DIFFICULTY</h2>
  <p>درجه سختی ربات را انتخاب کن</p>
-
  <button class="easy" data-level="easy">🟢 EASY</button>
  <button class="normal" data-level="normal">🟡 NORMAL</button>
  <button class="hard" data-level="hard">🔴 HARD</button>
-
- <button id="back" style="font-size:14px;width:150px">
- بازگشت
- </button>
-
+ <button id="back">بازگشت</button>
 </div>
 
-<section class="game">
-
+<section class="game" aria-label="صفحه بازی">
  <div class="game-top">
-
-  <div class="score">
-   شما <span id="you-game">0</span>
-   :
-   <span id="bot-game">0</span> ربات
-  </div>
-
+  <div class="score">شما <span id="you-game">0</span> : <span id="bot-game">0</span> ربات</div>
   <div class="game-actions">
    <button id="gyro-game">ژیروسکوپ</button>
    <button id="restart-game">شروع دوباره</button>
   </div>
-
  </div>
-
  <div class="stage">
-
-  <div id="goalBanner" class="goal-banner">
-   GOAL!
-   <small></small>
-  </div>
-
-  <canvas id="game" width="800" height="1050"></canvas>
-
+  <div id="goalBanner" class="goal-banner" aria-live="polite">GOAL!<small></small></div>
+  <canvas id="game" width="800" height="1050" aria-label="میز ایرهاکی"></canvas>
  </div>
-
- <div id="message">
- برای حرکت دسته، انگشتت را روی میز بکش.
- </div>
-
+ <div id="message">برای حرکت دسته، انگشتت را روی میز بکش.</div>
 </section>
-
 </main>
 
 <script>
 (()=>{
-"use strict";
+'use strict';
 
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-
 const W=800,H=1050;
-
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
+// تنظیمات درجه سختی
 const AI={
-
- easy:{
-  speed:2.1,
-  range:.145,
-  accuracy:.65,
-  prediction:.04,
-  reaction:.48,
-  aim:.65
- },
-
- normal:{
-  speed:4.0,
-  range:.205,
-  accuracy:.25,
-  prediction:.13,
-  reaction:.20,
-  aim:1.0
- },
-
- hard:{
-  speed:5.7,
-  range:.255,
-  accuracy:.08,
-  prediction:.24,
-  reaction:.06,
-  aim:1.35
- }
-
+ easy:  {speed:1.05,range:.105,accuracy:.88,prediction:.035,reaction:.48,aim:.58},
+ normal:{speed:1.75,range:.145,accuracy:.58,prediction:.085,reaction:.29,aim:.78},
+ hard:  {speed:2.55,range:.185,accuracy:.36,prediction:.15,reaction:.17,aim:.98}
 };
 
-let difficulty="normal";
-
-let player=0;
-let robot=0;
-
-let you=0;
-let botScore=0;
-
-let playing=false;
-let last=0;
-let raf=0;
-
-let gyro=false;
-let gyroReady=false;
-
-let cameraX=0;
-let cameraY=0;
-
-let shake=0;
-
-let goalPause=0;
-let goalTimer=0;
-
-let aiReaction=0;
-let aiTarget=0;
-
-let puck={
- x:0,
- y:.5,
- vx:.35,
- vy:.8
-};
+let difficulty='normal',player=0,robot=0,you=0,botScore=0,playing=false,last=0,raf=0;
+let gyro=false,gyroReady=false,cameraX=0,cameraY=0,shake=0,goalPause=0,goalTimer=0,aiReaction=0,aiTarget=0;
+let puck={x:0,y:.5,vx:.35,vy:.8};
 
 function score(){
-
- $("you").textContent=you;
- $("botScore").textContent=botScore;
-
- $("you-game").textContent=you;
- $("bot-game").textContent=botScore;
-
+ $('you').textContent=you;
+ $('botScore').textContent=botScore;
+ $('you-game').textContent=you;
+ $('bot-game').textContent=botScore;
 }
 
 function serve(direction=1){
-
  const sign=direction>=0?1:-1;
-
- puck={
-  x:(Math.random()-.5)*.2,
-  y:.5,
-  vx:(Math.random()-.5)*.65,
-  vy:sign*.85
- };
-
+ puck={x:(Math.random()-.5)*.2,y:.5,vx:(Math.random()-.5)*.65,vy:sign*.85};
 }
 
 function hideBanner(){
-
- $("goalBanner").classList.remove("show");
+ $('goalBanner').classList.remove('show');
  goalTimer=0;
-
 }
 
 function reset(){
-
  you=0;
  botScore=0;
-
  player=0;
  robot=0;
-
  playing=false;
-
  goalPause=0;
  aiReaction=0;
-
  hideBanner();
-
  serve(1);
-
  score();
-
- $("message").textContent="آماده‌ای؟ درجه سختی را انتخاب کن.";
-
- document.body.classList.remove("playing");
-
- $("start").textContent="شروع بازی";
-
+ $('message').textContent='آماده‌ای؟ درجه سختی را انتخاب کن.';
+ $('start').textContent='▶ START GAME';
+ document.body.classList.remove('playing');
 }
 
 function goal(who){
-
  if(!playing)return;
-
- if(who==="player"){
-  you++;
- }else{
-  botScore++;
- }
-
+ if(who==='player')you++;
+ else botScore++;
  score();
-
  shake=12;
 
- const banner=$("goalBanner");
-
- banner.innerHTML=
- "GOAL!<small>"+
- (who==="player"?"YOU SCORED":"ROBOT SCORED")+
- "</small>";
-
- banner.classList.add("show");
-
- goalTimer=1.5;
+ const banner=$('goalBanner');
+ banner.innerHTML='GOAL!<small>'+(who==='player'?'YOU SCORED':'ROBOT SCORED')+'</small>';
+ banner.classList.add('show');
+ goalTimer=2;
  goalPause=.8;
-
- serve(who==="player"?-1:1);
+ serve(who==='player'?-1:1);
 
  if(you>=5||botScore>=5){
-
   playing=false;
-
-  $("message").textContent=
-  you>botScore?
-  "🏆 برنده شدی!":
-  "ربات این دست را برد!";
-
-  $("start").textContent="بازی دوباره";
-
+  $('message').textContent=you>botScore?'🏆 برنده شدی!':'ربات این دست را برد!';
+  $('start').textContent='▶ PLAY AGAIN';
  }else{
-
-  $("message").textContent=
-  who==="player"?
-  "گل زدی!":
-  "ربات گل زد!";
-
+  $('message').textContent=who==='player'?'گل زدی!':'ربات گل زد!';
  }
-
 }
 
 function updateAI(dt){
-
  const ai=AI[difficulty];
-
  aiReaction-=dt;
 
  if(aiReaction<=0){
-
   aiReaction=ai.reaction;
 
-  if(puck.y<.48){
-
-   let predicted=puck.x+puck.vx*ai.prediction;
-
-   if(puck.vy<0){
-
-    const time=(.19-puck.y)/puck.vy;
-
-    if(time>0&&time<.7){
-     predicted=puck.x+puck.vx*time;
-    }
-
-   }
-
-   aiTarget=predicted;
-
+  if(puck.y<.50 && puck.vy<0){
+   const travelTime=clamp((.19-puck.y)/puck.vy,0,.55);
+   aiTarget=puck.x+puck.vx*travelTime*ai.prediction*4;
   }else{
-
-   aiTarget=puck.x*.18;
-
+   aiTarget=puck.x*.12;
   }
 
   aiTarget=clamp(aiTarget,-.74,.74);
-
  }
 
  const diff=aiTarget-robot;
-
  const movement=ai.speed*dt;
-
  robot+=clamp(diff,-movement,movement);
-
 }
 
 function update(dt){
-
  if(goalTimer>0){
-
   goalTimer-=dt;
-
   if(goalTimer<=0)hideBanner();
-
  }
 
  if(!playing)return;
 
  if(goalPause>0){
-
   goalPause-=dt;
-
   return;
-
  }
 
  const ai=AI[difficulty];
-
  updateAI(dt);
 
  const oldY=puck.y;
-
  puck.x+=puck.vx*dt;
  puck.y+=puck.vy*dt;
 
- // Side walls
-
  if(puck.x<-.91){
-
   puck.x=-.91;
   puck.vx=Math.abs(puck.vx);
-
  }
 
  if(puck.x>.91){
-
   puck.x=.91;
   puck.vx=-Math.abs(puck.vx);
-
  }
 
- // Robot collision
-
- if(puck.vy<0&&oldY>.19&&puck.y<=.19){
-
-  if(Math.abs(puck.x-robot)<ai.range){
-
-   puck.y=.205;
-
-   puck.vy=Math.abs(puck.vy)*1.04;
-
-   const direction=player-puck.x;
-
-   puck.vx=clamp(
-    puck.vx*.3+
-    direction*ai.aim+
-    (Math.random()-.5)*ai.accuracy,
-    -1.35,
-    1.35
-   );
-
-   shake=4;
-
-  }
-
+ if(puck.vy<0&&oldY>.19&&puck.y<=.19&&Math.abs(puck.x-robot)<ai.range){
+  puck.y=.205;
+  puck.vy=Math.abs(puck.vy)*1.04;
+  const direction=player-puck.x;
+  puck.vx=clamp(puck.vx*.3+direction*ai.aim+(Math.random()-.5)*ai.accuracy,-1.35,1.35);
+  shake=4;
  }
 
- // Player collision
-
- if(puck.vy>0&&oldY<.81&&puck.y>=.81){
-
-  if(Math.abs(puck.x-player)<.34){
-
-   puck.y=.795;
-
-   puck.vy=-Math.abs(puck.vy)*1.05;
-
-   puck.vx=clamp(
-    puck.vx+(puck.x-player)*2.4,
-    -1.4,
-    1.4
-   );
-
-   shake=5;
-
-  }
-
+ if(puck.vy>0&&oldY<.81&&puck.y>=.81&&Math.abs(puck.x-player)<.34){
+  puck.y=.795;
+  puck.vy=-Math.abs(puck.vy)*1.05;
+  puck.vx=clamp(puck.vx+(puck.x-player)*2.4,-1.4,1.4);
+  shake=5;
  }
-
- // Goals
 
  if(puck.y<.035){
-
-  goal("player");
+  goal('player');
   return;
-
  }
 
  if(puck.y>.965){
-
-  goal("robot");
+  goal('robot');
   return;
-
  }
-
- // Friction
 
  puck.vx*=Math.pow(.999,dt*60);
  puck.vy*=Math.pow(.999,dt*60);
 
- // Safety
-
- if(
-  !Number.isFinite(puck.x)||
-  !Number.isFinite(puck.y)||
-  !Number.isFinite(puck.vx)||
-  !Number.isFinite(puck.vy)
- ){
-
+ if(!Number.isFinite(puck.x)||!Number.isFinite(puck.y)||!Number.isFinite(puck.vx)||!Number.isFinite(puck.vy)){
   serve(puck.y<.5?-1:1);
-
  }
-
 }
 
 function px(x,y){
-
  return 400+x*(155+245*y)+cameraX;
-
 }
 
 function py(y){
-
  return 120+y*800+cameraY;
-
-}
-
-function rounded(x,y,w,h,r){
-
- ctx.beginPath();
- ctx.roundRect(x,y,w,h,r);
- ctx.fill();
-
 }
 
 function mallet(x,y,isBot){
+ const xx=px(x,y),yy=py(y),r=isBot?37:53;
 
- const xx=px(x,y);
- const yy=py(y);
-
- const r=isBot?37:53;
-
- ctx.fillStyle="#0008";
-
+ ctx.fillStyle='#0008';
  ctx.beginPath();
-
- ctx.ellipse(
-  xx+3,yy+13,
-  r*1.15,r*.7,
-  0,0,Math.PI*2
- );
-
+ ctx.ellipse(xx+3,yy+13,r*1.15,r*.7,0,0,Math.PI*2);
  ctx.fill();
 
- const g=ctx.createLinearGradient(
-  xx-r,yy-r,xx+r,yy+r
- );
-
- g.addColorStop(0,isBot?"#ffe3a9":"#c4ffff");
- g.addColorStop(.5,isBot?"#d98239":"#169cac");
- g.addColorStop(1,isBot?"#773a25":"#064d66");
+ const g=ctx.createLinearGradient(xx-r,yy-r,xx+r,yy+r);
+ g.addColorStop(0,isBot?'#ffe3a9':'#c4ffff');
+ g.addColorStop(.5,isBot?'#d98239':'#169cac');
+ g.addColorStop(1,isBot?'#773a25':'#064d66');
 
  ctx.fillStyle=g;
-
  ctx.beginPath();
  ctx.arc(xx,yy,r,0,Math.PI*2);
  ctx.fill();
 
- ctx.strokeStyle=isBot?"#ffd99b":"#a7faff";
+ ctx.strokeStyle=isBot?'#ffd99b':'#a7faff';
  ctx.lineWidth=5;
  ctx.stroke();
 
- ctx.fillStyle=isBot?"#63331e":"#063747";
-
+ ctx.fillStyle=isBot?'#63331e':'#063747';
  ctx.beginPath();
  ctx.arc(xx,yy,r*.38,0,Math.PI*2);
  ctx.fill();
-
 }
 
 function draw(){
-
  ctx.clearRect(0,0,W,H);
 
  const bg=ctx.createLinearGradient(0,0,0,H);
-
- bg.addColorStop(0,"#142d43");
- bg.addColorStop(1,"#050e18");
-
+ bg.addColorStop(0,'#142d43');
+ bg.addColorStop(1,'#050e18');
  ctx.fillStyle=bg;
  ctx.fillRect(0,0,W,H);
 
  ctx.save();
-
  ctx.translate(cameraX,cameraY);
 
- // Table shadow
-
- ctx.shadowColor="#000b";
+ ctx.shadowColor='#000b';
  ctx.shadowBlur=24;
  ctx.shadowOffsetY=14;
-
- ctx.fillStyle="#263c4d";
-
+ ctx.fillStyle='#263c4d';
  ctx.beginPath();
-
  ctx.moveTo(235,65);
  ctx.lineTo(565,65);
  ctx.lineTo(800,995);
  ctx.lineTo(0,995);
-
  ctx.closePath();
  ctx.fill();
 
- ctx.shadowColor="transparent";
+ ctx.shadowColor='transparent';
  ctx.shadowBlur=0;
  ctx.shadowOffsetY=0;
 
- // Rails
-
  const rail=ctx.createLinearGradient(0,80,0,990);
-
- rail.addColorStop(0,"#d5e4e6");
- rail.addColorStop(.18,"#597b88");
- rail.addColorStop(.55,"#263f50");
- rail.addColorStop(1,"#9bb6bd");
+ rail.addColorStop(0,'#d5e4e6');
+ rail.addColorStop(.18,'#597b88');
+ rail.addColorStop(.55,'#263f50');
+ rail.addColorStop(1,'#9bb6bd');
 
  ctx.fillStyle=rail;
-
  ctx.beginPath();
-
  ctx.moveTo(250,82);
  ctx.lineTo(550,82);
  ctx.lineTo(785,978);
  ctx.lineTo(15,978);
-
  ctx.closePath();
  ctx.fill();
 
- // Playing surface
-
  const table=ctx.createLinearGradient(0,105,0,965);
-
- table.addColorStop(0,"#258b98");
- table.addColorStop(.38,"#11677a");
- table.addColorStop(1,"#07364d");
+ table.addColorStop(0,'#258b98');
+ table.addColorStop(.38,'#11677a');
+ table.addColorStop(1,'#07364d');
 
  ctx.fillStyle=table;
-
  ctx.beginPath();
-
  ctx.moveTo(274,118);
  ctx.lineTo(526,118);
  ctx.lineTo(751,950);
  ctx.lineTo(49,950);
-
  ctx.closePath();
  ctx.fill();
 
- ctx.strokeStyle="#b8ffff";
+ ctx.strokeStyle='#b8ffff';
  ctx.lineWidth=5;
  ctx.stroke();
 
- // Table lines
-
- ctx.strokeStyle="#b9ffff22";
+ ctx.strokeStyle='#b9ffff22';
  ctx.lineWidth=2;
 
  for(let i=1;i<=8;i++){
-
-  const y=118+i*92;
-  const half=126+i*25;
-
+  const y=118+i*92,half=126+i*25;
   ctx.beginPath();
   ctx.moveTo(400-half,y);
   ctx.lineTo(400+half,y);
   ctx.stroke();
-
  }
 
- // Center line
-
- ctx.strokeStyle="#d2ffff";
+ ctx.strokeStyle='#d2ffff';
  ctx.lineWidth=3;
-
  ctx.beginPath();
  ctx.moveTo(255,535);
  ctx.lineTo(545,535);
@@ -878,88 +373,51 @@ function draw(){
 
  ctx.restore();
 
- // Robot
+ ctx.fillStyle='#dceef3';
+ ctx.font='bold 22px Arial';
+ ctx.textAlign='center';
+ ctx.fillText('ROBOT',400+cameraX,65+cameraY);
 
- ctx.fillStyle="#dceef3";
- ctx.font="bold 22px Arial";
- ctx.textAlign="center";
-
- ctx.fillText("ROBOT",400+cameraX,65+cameraY);
-
- const bx=px(robot,.17);
- const by=py(.17);
-
- ctx.fillStyle="#101d2b";
- rounded(bx-43,by-29,86,55,18);
-
- ctx.fillStyle="#ffbd65";
-
- ctx.beginPath();
- ctx.arc(bx-14,by-3,6,0,7);
- ctx.arc(bx+14,by-3,6,0,7);
- ctx.fill();
-
- ctx.fillStyle="#52b7c5";
- rounded(bx-48,by+19,96,17);
-
- // Puck
+ mallet(robot,.17,true);
 
  const x=px(puck.x,puck.y);
  const y=py(puck.y);
-
  const r=13+puck.y*10;
 
- ctx.fillStyle="#0009";
-
+ ctx.fillStyle='#0009';
  ctx.beginPath();
- ctx.ellipse(x+4,y+8,r*1.2,r*.7,0,0,7);
+ ctx.ellipse(x+4,y+8,r*1.2,r*.7,0,0,Math.PI*2);
  ctx.fill();
 
- const grad=ctx.createRadialGradient(
-  x-r*.3,y-r*.4,2,x,y,r*1.5
- );
-
- grad.addColorStop(0,"#fff");
- grad.addColorStop(.5,"#b9d9e1");
- grad.addColorStop(1,"#435d6b");
+ const grad=ctx.createRadialGradient(x-r*.3,y-r*.4,2,x,y,r*1.5);
+ grad.addColorStop(0,'#fff');
+ grad.addColorStop(.5,'#b9d9e1');
+ grad.addColorStop(1,'#435d6b');
 
  ctx.fillStyle=grad;
-
  ctx.beginPath();
- ctx.arc(x,y,r,0,7);
+ ctx.arc(x,y,r,0,Math.PI*2);
  ctx.fill();
-
- // Player
 
  mallet(player,.84,false);
 
- // Bottom shadow
-
  const fg=ctx.createLinearGradient(0,850,0,1050);
-
- fg.addColorStop(0,"#07152200");
- fg.addColorStop(1,"#020912bb");
-
+ fg.addColorStop(0,'#07152200');
+ fg.addColorStop(1,'#020912bb');
  ctx.fillStyle=fg;
  ctx.fillRect(0,850,800,200);
 
  if(shake>0){
-
-  ctx.fillStyle="#fff";
+  ctx.fillStyle='#fff';
   ctx.globalAlpha=shake/40;
   ctx.fillRect(0,0,W,H);
   ctx.globalAlpha=1;
-
   shake=Math.max(0,shake-1);
-
  }
-
 }
 
 function loop(t){
-
  const dt=Math.min(.025,(t-last)/1000||0);
-
  last=t;
 
  update(dt);
@@ -971,177 +429,103 @@ function loop(t){
  cameraY+=(targetCamY-cameraY)*Math.min(1,dt*3);
 
  draw();
-
  raf=requestAnimationFrame(loop);
-
 }
-
-// Touch control
 
 function move(clientX){
-
  const r=canvas.getBoundingClientRect();
-
  const u=(clientX-r.left)/r.width;
-
  player=clamp((u-.5)*2,-.78,.78);
-
 }
 
-canvas.addEventListener("pointerdown",e=>{
-
+canvas.addEventListener('pointerdown',e=>{
  canvas.setPointerCapture(e.pointerId);
  move(e.clientX);
-
 });
 
-canvas.addEventListener("pointermove",e=>{
-
- if(e.buttons||e.pointerType==="touch"){
-  move(e.clientX);
- }
-
+canvas.addEventListener('pointermove',e=>{
+ if(e.buttons||e.pointerType==='touch')move(e.clientX);
 });
 
-// Menu
-
-$("start").onclick=()=>{
-
- $("difficulty").classList.add("show");
-
+$('start').onclick=()=>{
+ $('difficulty').classList.add('show');
 };
 
-$("back").onclick=()=>{
-
- $("difficulty").classList.remove("show");
-
+$('back').onclick=()=>{
+ $('difficulty').classList.remove('show');
 };
 
-document.querySelectorAll("[data-level]").forEach(btn=>{
-
- btn.addEventListener("click",()=>{
-
-  startDifficulty(btn.dataset.level);
-
- });
-
+document.querySelectorAll('[data-level]').forEach(btn=>{
+ btn.addEventListener('click',()=>startDifficulty(btn.dataset.level));
 });
 
 function startDifficulty(level){
-
  difficulty=level;
+ $('difficulty').classList.remove('show');
 
- $("difficulty").classList.remove("show");
-
- if(you>=5||botScore>=5){
-  reset();
- }
+ if(you>=5||botScore>=5)reset();
 
  playing=true;
-
  aiReaction=0;
 
- $("message").textContent=
- level==="easy"?
- "درجه EASY انتخاب شد!":
- level==="normal"?
- "درجه NORMAL انتخاب شد!":
- "درجه HARD انتخاب شد!";
+ $('message').textContent=
+  level==='easy'?'درجه EASY انتخاب شد!':
+  level==='normal'?'درجه NORMAL انتخاب شد!':
+  'درجه HARD انتخاب شد!';
 
- $("start").textContent="در حال بازی";
-
- document.body.classList.add("playing");
-
+ $('start').textContent='در حال بازی';
+ document.body.classList.add('playing');
 }
-
-window.startDifficulty=startDifficulty;
-
-// Restart
 
 function restartGame(){
-
  reset();
-
- $("difficulty").classList.add("show");
-
+ $('difficulty').classList.add('show');
 }
 
-$("restart-game").onclick=restartGame;
-
-// Gyroscope
+$('restart-game').onclick=restartGame;
 
 function onDeviceTilt(e){
-
  if(gyro&&e.gamma!=null){
-
   player=clamp(e.gamma/38,-.78,.78);
-
  }
-
 }
 
 async function toggleGyro(){
-
  if(gyro){
-
   gyro=false;
-
-  $("gyro").textContent="فعال‌سازی ژیروسکوپ";
-
-  $("message").textContent="ژیروسکوپ خاموش شد.";
-
+  $('gyro').textContent='GYROSCOPE / ژیروسکوپ';
+  $('gyro-game').textContent='ژیروسکوپ';
+  $('message').textContent='ژیروسکوپ خاموش شد.';
   return;
-
  }
 
  try{
-
-  if(typeof DeviceOrientationEvent==="undefined"){
-   throw new Error("unsupported");
+  if(typeof DeviceOrientationEvent==='undefined'){
+   throw new Error('unsupported');
   }
 
-  if(typeof DeviceOrientationEvent.requestPermission==="function"){
-
-   const permission=
-   await DeviceOrientationEvent.requestPermission();
-
-   if(permission!=="granted"){
-    throw new Error("denied");
-   }
-
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=='granted')throw new Error('denied');
   }
 
   if(!gyroReady){
-
-   window.addEventListener(
-    "deviceorientation",
-    onDeviceTilt
-   );
-
+   window.addEventListener('deviceorientation',onDeviceTilt);
    gyroReady=true;
-
   }
 
   gyro=true;
-
-  $("gyro").textContent="خاموش کردن ژیروسکوپ";
-
-  $("message").textContent="ژیروسکوپ فعال شد!";
+  $('gyro').textContent='خاموش کردن ژیروسکوپ';
+  $('gyro-game').textContent='خاموش کردن ژیروسکوپ';
+  $('message').textContent='ژیروسکوپ فعال شد!';
 
  }catch(e){
-
-  $("message").textContent=
-  "ژیروسکوپ در این مرورگر در دسترس نیست.";
-
+  $('message').textContent='ژیروسکوپ در این مرورگر در دسترس نیست.';
  }
-
 }
 
-$("gyro").onclick=toggleGyro;
-
-$("gyro-game").onclick=toggleGyro;
-
-// Initialization
+$('gyro').onclick=toggleGyro;
+$('gyro-game').onclick=toggleGyro;
 
 reset();
 
@@ -1151,6 +535,5 @@ if(!raf){
 
 })();
 </script>
-
 </body>
 </html>
