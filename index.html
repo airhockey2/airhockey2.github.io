@@ -5,268 +5,784 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07131e">
 <title>ایرهاکی</title>
+
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07131e;color:#effcff;font-family:Tahoma,Arial,sans-serif}
 body{min-height:100dvh}
 button{font:inherit;background:#15394a;color:#efffff;border:1px solid #3b8492;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:bold;cursor:pointer;min-height:46px;transition:.15s}
-button:hover{background:#1b5062;border-color:#72dce2}button:active{transform:scale(.98)}button.primary{background:#087e8b;border-color:#55d5da}
+button:hover{background:#1b5062;border-color:#72dce2}
+button:active{transform:scale(.98)}
+button.primary{background:#087e8b;border-color:#55d5da}
+
 .app{width:100%;height:100dvh;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,30px)}
-.menu{width:min(100%,520px);padding:clamp(22px,5vw,38px);border:1px solid #285365;border-radius:24px;background:linear-gradient(150deg,#102b3a,#091b28);box-shadow:0 24px 80px #0009;text-align:center}
+
+.menu{
+width:min(100%,520px);
+padding:clamp(22px,5vw,38px);
+border:1px solid #285365;
+border-radius:24px;
+background:linear-gradient(150deg,#102b3a,#091b28);
+box-shadow:0 24px 80px #0009;
+text-align:center
+}
+
 .brand-icon{width:76px;height:76px;margin:0 auto 18px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(145deg,#20a8b2,#07566b);font-size:38px;box-shadow:0 10px 32px #0ab5b744}
-h1{font-size:clamp(25px,6vw,34px);margin:0}.subtitle{color:#91aeba;font-size:13px;margin:10px 0 26px}
+h1{font-size:clamp(25px,6vw,34px);margin:0}
+.subtitle{color:#91aeba;font-size:13px;margin:10px 0 26px}
 .menu-score{margin:0 auto 22px;padding:12px 18px;width:max-content;max-width:100%;border:1px solid #285365;border-radius:13px;background:#0a1e2b;font-weight:bold}
-.menu-actions{display:grid;gap:10px}.menu-note{margin:20px 0 0;color:#91aeba;font-size:12px;line-height:1.9}
+.menu-actions{display:grid;gap:10px}
+.menu-note{margin:20px 0 0;color:#91aeba;font-size:12px;line-height:1.9}
+
 .game{display:none;width:min(100%,760px);height:100%;max-height:100%;flex-direction:column;gap:10px;justify-content:center}
-body.playing .menu{display:none}body.playing .game{display:flex}
+body.playing .menu{display:none}
+body.playing .game{display:flex}
+
 .game-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .score{font-weight:bold;background:#132b3d;border:1px solid #2c596b;border-radius:12px;padding:10px 16px;white-space:nowrap}
-.game-actions{display:flex;gap:8px}.game-actions button{min-height:40px;padding:9px 13px}
+.game-actions{display:flex;gap:8px}
+.game-actions button{min-height:40px;padding:9px 13px}
+
 .stage{position:relative;width:100%;max-height:calc(100dvh - 112px);aspect-ratio:800/1050;margin:auto;border:2px solid #397f8e;border-radius:18px;overflow:hidden;background:#06121d;box-shadow:0 10px 35px #0008}
 canvas{display:block;width:100%;height:100%;touch-action:none}
+
 .goal-banner{position:absolute;top:16px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:5;min-width:190px;padding:10px 22px;border-radius:14px;background:#061522ef;border:2px solid #a8ffff;color:#fff;text-align:center;font:bold 24px Arial,sans-serif;letter-spacing:2px;box-shadow:0 8px 25px #0009;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s}
-.goal-banner.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}.goal-banner small{display:block;margin-top:4px;font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:1px;color:#a8e9ee}
+.goal-banner.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.goal-banner small{display:block;margin-top:4px;font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:1px;color:#a8e9ee}
+
 #message{font-size:12px;color:#a9c2ce;text-align:center;min-height:18px}
-@media(max-height:700px){.app{padding:8px}.game{gap:6px}.stage{max-height:calc(100dvh - 86px);width:auto;height:calc(100dvh - 86px);max-width:100%;}.game-top .score{padding:7px 12px}.game-actions button{min-height:36px;padding:7px 10px}}
+
+/* Difficulty menu */
+.difficulty{
+position:fixed;
+inset:0;
+z-index:50;
+display:none;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+gap:15px;
+padding:20px;
+background:linear-gradient(150deg,#102b3a,#06131f);
+text-align:center;
+}
+
+.difficulty.show{display:flex}
+
+.difficulty h2{
+font-family:Arial,sans-serif;
+font-size:30px;
+letter-spacing:3px;
+margin:0;
+color:#eaffff;
+}
+
+.difficulty p{
+color:#91aeba;
+font-size:14px;
+margin:5px 0 15px;
+}
+
+.difficulty button{
+width:min(260px,85vw);
+font-family:Arial,sans-serif;
+font-size:20px;
+padding:15px;
+}
+
+.difficulty .easy{border-color:#39d98a}
+.difficulty .normal{border-color:#e5c34c}
+.difficulty .hard{border-color:#e45a65}
+
+@media(max-height:700px){
+.app{padding:8px}
+.game{gap:6px}
+.stage{max-height:calc(100dvh - 86px);width:auto;height:calc(100dvh - 86px);max-width:100%}
+.game-top .score{padding:7px 12px}
+.game-actions button{min-height:36px;padding:7px 10px}
+}
 </style>
 </head>
+
 <body>
 <main class="app">
-  <section class="menu" aria-label="منوی اصلی">
-    <div class="brand-icon">🏒</div>
-    <h1>ایرهاکی</h1>
-    <p class="subtitle">در برابر ربات بازی کن</p>
-    <div class="menu-score">شما <span id="you">0</span> : <span id="botScore">0</span> ربات</div>
-    <div class="menu-actions">
-      <button id="start" class="primary">شروع بازی</button>
-      <button id="gyro">فعال‌سازی ژیروسکوپ</button>
-      <button id="restart">شروع دوباره</button>
-    </div>
-    <p class="menu-note">برای حرکت دسته، انگشتت را روی نیمه پایین میز بکش.<br>کنترل لمسی همیشه فعاله؛ ژیروسکوپ هم اختیاریه.</p>
-  </section>
-  <section class="game" aria-label="صفحه بازی">
-    <div class="game-top">
-      <div class="score">شما <span id="you-game">0</span> : <span id="bot-game">0</span> ربات</div>
-      <div class="game-actions">
-        <button id="gyro-game" type="button">ژیروسکوپ</button>
-        <button id="restart-game" type="button">شروع دوباره</button>
-      </div>
-    </div>
-    <div class="stage">
-      <div id="goalBanner" class="goal-banner" aria-live="polite">GOAL!<small></small></div>
-      <canvas id="game" width="800" height="1050" aria-label="میز ایرهاکی سه‌بعدی از دید بازیکن"></canvas>
-    </div>
-    <div id="message">برای حرکت دسته، انگشتت را روی نیمه پایین میز بکش.</div>
-  </section>
+
+<section class="menu" aria-label="منوی اصلی">
+<div class="brand-icon">🏒</div>
+<h1>ایرهاکی</h1>
+<p class="subtitle">در برابر ربات بازی کن</p>
+
+<div class="menu-score">
+شما <span id="you">0</span> :
+<span id="botScore">0</span> ربات
+</div>
+
+<div class="menu-actions">
+<button id="start" class="primary">شروع بازی</button>
+<button id="gyro">فعال‌سازی ژیروسکوپ</button>
+<button id="restart">شروع دوباره</button>
+</div>
+
+<p class="menu-note">
+برای حرکت دسته، انگشتت را روی نیمه پایین میز بکش.<br>
+کنترل لمسی همیشه فعاله؛ ژیروسکوپ هم اختیاریه.
+</p>
+</section>
+
+<!-- Difficulty selection -->
+<div id="difficulty" class="difficulty">
+<h2>SELECT DIFFICULTY</h2>
+<p>درجه سختی ربات رو انتخاب کن</p>
+
+<button class="easy" onclick="startDifficulty('easy')">🟢 EASY</button>
+<button class="normal" onclick="startDifficulty('normal')">🟡 NORMAL</button>
+<button class="hard" onclick="startDifficulty('hard')">🔴 HARD</button>
+</div>
+
+<section class="game" aria-label="صفحه بازی">
+
+<div class="game-top">
+<div class="score">
+شما <span id="you-game">0</span> :
+<span id="bot-game">0</span> ربات
+</div>
+
+<div class="game-actions">
+<button id="gyro-game" type="button">ژیروسکوپ</button>
+<button id="restart-game" type="button">شروع دوباره</button>
+</div>
+</div>
+
+<div class="stage">
+<div id="goalBanner" class="goal-banner" aria-live="polite">
+GOAL!<small></small>
+</div>
+<canvas id="game" width="800" height="1050" aria-label="میز ایرهاکی سه‌بعدی"></canvas>
+</div>
+
+<div id="message">برای حرکت دسته، انگشتت را روی نیمه پایین میز بکش.</div>
+</section>
 </main>
+
 <script>
 (()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=800,H=1050;
+const canvas=document.getElementById('game');
+const ctx=canvas.getContext('2d');
+const W=800,H=1050;
 const $=id=>document.getElementById(id);
-let player=0,robot=0,puck={x:0,y:.5,vx:.42,vy:.78},you=0,botScore=0,playing=false,last=0,gyro=false,tilt=0,cameraX=0,cameraY=0,shake=0,raf=0,gyroListenerReady=false,goalPause=0,goalBannerTimer=0;
+
+let player=0,robot=0;
+let puck={x:0,y:.5,vx:.42,vy:.78};
+let you=0,botScore=0;
+let playing=false,last=0;
+let gyro=false,tilt=0;
+let cameraX=0,cameraY=0,shake=0,raf=0;
+let gyroListenerReady=false;
+let goalPause=0,goalBannerTimer=0;
+let difficulty='normal';
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function px(x,y){return 400+x*(155+245*y)+cameraX}
-function py(y){return 120+y*800+cameraY}
-function score(){ $('you').textContent=you;$('botScore').textContent=botScore; }
+
+const AI={
+ easy:{
+ speed:2.2,
+ accuracy:.24,
+ aim:.45,
+ range:.17,
+ prediction:.05
+ },
+ normal:{
+ speed:4.2,
+ accuracy:.12,
+ aim:.85,
+ range:.24,
+ prediction:.13
+ },
+ hard:{
+ speed:6.1,
+ accuracy:.045,
+ aim:1.15,
+ range:.31,
+ prediction:.22
+ }
+};
+
+function px(x,y){
+ return 400+x*(155+245*y)+cameraX;
+}
+
+function py(y){
+ return 120+y*800+cameraY;
+}
+
+function score(){
+ $('you').textContent=you;
+ $('botScore').textContent=botScore;
+}
+
 function serve(direction=1){
  const sign=direction>=0?1:-1;
- puck={x:(Math.random()-.5)*.24,y:.5,vx:(Math.random()-.5)*.68,vy:sign*.82};
+ puck={
+ x:(Math.random()-.5)*.24,
+ y:.5,
+ vx:(Math.random()-.5)*.68,
+ vy:sign*.82
+ };
 }
+
 function hideGoalBanner(){
  $('goalBanner').classList.remove('show');
  goalBannerTimer=0;
 }
+
 function reset(){
- you=botScore=0;player=robot=0;goalPause=0;hideGoalBanner();serve(1);playing=false;score();
- $('message').textContent='آماده‌ای؟ شروع بازی رو بزن.';$('start').textContent='شروع بازی';
+ you=botScore=0;
+ player=robot=0;
+ goalPause=0;
+ hideGoalBanner();
+ serve(1);
+ playing=false;
+ score();
+ $('message').textContent='آماده‌ای؟ شروع بازی رو بزن.';
+ $('start').textContent='شروع بازی';
 }
+
 function goal(scorer){
- if(scorer==='player')you++;else botScore++;
- score();shake=12;
+ if(scorer==='player')you++;
+ else botScore++;
+
+ score();
+ shake=12;
+
  const banner=$('goalBanner');
- banner.innerHTML='GOAL!<small>'+(scorer==='player'?'YOU SCORED':'ROBOT SCORED')+'</small>';
- banner.classList.add('show');goalBannerTimer=2;
- // After a goal, restart toward the player who just conceded.
+ banner.innerHTML='GOAL!<small>'+
+ (scorer==='player'?'YOU SCORED':'ROBOT SCORED')+
+ '</small>';
+
+ banner.classList.add('show');
+ goalBannerTimer=2;
  goalPause=.7;
+
  serve(scorer==='player'?-1:1);
+
  if(you>=5||botScore>=5){
   playing=false;
-  $('message').textContent=you>botScore?'🏆 برنده شدی!':'ربات این دست رو برد!';
+  $('message').textContent=you>botScore?
+  '🏆 برنده شدی!':
+  'ربات این دست رو برد!';
   $('start').textContent='بازی دوباره';
  }else{
-  $('message').textContent=scorer==='player'?'گل زدی!':'ربات گل زد!';
+  $('message').textContent=scorer==='player'?
+  'گل زدی!':'ربات گل زد!';
  }
 }
+
 function update(dt){
+
  if(goalBannerTimer>0){
   goalBannerTimer=Math.max(0,goalBannerTimer-dt);
   if(goalBannerTimer===0)hideGoalBanner();
  }
+
  if(!playing)return;
+
  if(goalPause>0){
   goalPause=Math.max(0,goalPause-dt);
   return;
  }
 
- // ربات ۵۰٪ سریع‌تر از نسخه قبلی واکنش نشان می‌دهد.
- const target=clamp(puck.x,-.72,.72);
- robot+=(target-robot)*Math.min(1,dt*7.2);
+ const ai=AI[difficulty];
 
- const oldX=puck.x, oldY=puck.y;
+ // Robot AI
+ let target;
+
+ if(puck.y<.48){
+
+  // Predict puck movement and move toward interception point.
+  target=puck.x+puck.vx*ai.prediction;
+
+ }else{
+
+  // Return toward center while puck is on player's side.
+  target=puck.x*.25;
+ }
+
+ target=clamp(target,-.72,.72);
+
+ // Difficulty-based movement speed
+ robot+=(target-robot)*Math.min(1,dt*ai.speed);
+
+ const oldX=puck.x;
+ const oldY=puck.y;
+
  puck.x+=puck.vx*dt;
  puck.y+=puck.vy*dt;
 
- // دیواره‌های کناری؛ موقعیت توپ همیشه داخل محدوده باقی می‌ماند.
- if(puck.x<-.91){puck.x=-.91;puck.vx=Math.abs(puck.vx);}
- else if(puck.x>.91){puck.x=.91;puck.vx=-Math.abs(puck.vx);}
+ // Side walls
+ if(puck.x<-.91){
+  puck.x=-.91;
+  puck.vx=Math.abs(puck.vx);
+ }else if(puck.x>.91){
+  puck.x=.91;
+  puck.vx=-Math.abs(puck.vx);
+ }
 
- // برخورد با دسته ربات؛ تشخیص عبور از صفحه دسته حتی در فریم‌های سریع.
- if(puck.vy<0 && oldY>.19 && puck.y<=.19){
-  if(Math.abs(puck.x-robot)<.31){
+ // Robot collision
+ if(puck.vy<0&&oldY>.19&&puck.y<=.19){
+
+  if(Math.abs(puck.x-robot)<ai.range){
+
    puck.y=.205;
    puck.vy=Math.abs(puck.vy)*1.04;
-   puck.vx=clamp(puck.vx+(puck.x-robot)*2.1,-1.35,1.35);
+
+   // Aim toward the player's side
+   const aimDirection=player-puck.x;
+
+   puck.vx=clamp(
+    puck.vx*.35+
+    aimDirection*ai.aim+
+    (Math.random()-.5)*ai.accuracy,
+    -1.35,1.35
+   );
+
    shake=4;
   }
  }
 
- // برخورد با دسته بازیکن.
- if(puck.vy>0 && oldY<.81 && puck.y>=.81){
+ // Player collision
+ if(puck.vy>0&&oldY<.81&&puck.y>=.81){
+
   if(Math.abs(puck.x-player)<.34){
+
    puck.y=.795;
    puck.vy=-Math.abs(puck.vy)*1.05;
-   puck.vx=clamp(puck.vx+(puck.x-player)*2.4,-1.4,1.4);
+
+   puck.vx=clamp(
+    puck.vx+(puck.x-player)*2.4,
+    -1.4,1.4
+   );
+
    shake=5;
   }
  }
 
- // گل فقط وقتی ثبت می‌شود که توپ واقعاً از خط انتهایی عبور کند.
- // این بررسی مستقل از برخورد دسته است؛ توپ دیگر بی‌نهایت از میز خارج نمی‌شود.
+ // Goals
  if(puck.y<.035){
   goal('player');
   return;
  }
+
  if(puck.y>.965){
   goal('robot');
   return;
  }
 
- // سرعت کنترل‌شده و پایدار؛ جلوگیری از جهش‌های غیرعادی فیزیک.
+ // Friction
  puck.vx*=Math.pow(.999,dt*60);
  puck.vy*=Math.pow(.999,dt*60);
 
- // محافظ نهایی در برابر مقادیر نامعتبر که می‌توانند توپ را ناپدید کنند.
- if(!Number.isFinite(puck.x)||!Number.isFinite(puck.y)||
-    !Number.isFinite(puck.vx)||!Number.isFinite(puck.vy)){
+ // Safety
+ if(!Number.isFinite(puck.x)||
+ !Number.isFinite(puck.y)||
+ !Number.isFinite(puck.vx)||
+ !Number.isFinite(puck.vy)){
   serve(puck.y<.5?-1:1);
  }
 }
-function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+
+function rounded(x,y,w,h,r){
+ ctx.beginPath();
+ ctx.roundRect(x,y,w,h,r);
+ ctx.fill();
+}
+
 function mallet(x,y,isBot){
- const xx=px(x,y),yy=py(y),r=isBot?37:53;
- ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(xx+3,yy+13,r*1.15,r*.7,0,0,Math.PI*2);ctx.fill();
- let g=ctx.createLinearGradient(xx-r,yy-r,xx+r,yy+r);
- g.addColorStop(0,isBot?'#ffe3a9':'#c4ffff');g.addColorStop(.5,isBot?'#d98239':'#169cac');g.addColorStop(1,isBot?'#773a25':'#064d66');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(xx,yy,r,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle=isBot?'#ffd99b':'#a7faff';ctx.lineWidth=5;ctx.stroke();
- ctx.fillStyle=isBot?'#63331e':'#063747';ctx.beginPath();ctx.arc(xx,yy,r*.38,0,Math.PI*2);ctx.fill();
+
+ const xx=px(x,y);
+ const yy=py(y);
+ const r=isBot?37:53;
+
+ ctx.fillStyle='#0008';
+ ctx.beginPath();
+ ctx.ellipse(xx+3,yy+13,r*1.15,r*.7,0,0,Math.PI*2);
+ ctx.fill();
+
+ let g=ctx.createLinearGradient(
+ xx-r,yy-r,xx+r,yy+r
+ );
+
+ g.addColorStop(0,isBot?'#ffe3a9':'#c4ffff');
+ g.addColorStop(.5,isBot?'#d98239':'#169cac');
+ g.addColorStop(1,isBot?'#773a25':'#064d66');
+
+ ctx.fillStyle=g;
+ ctx.beginPath();
+ ctx.arc(xx,yy,r,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle=isBot?'#ffd99b':'#a7faff';
+ ctx.lineWidth=5;
+ ctx.stroke();
+
+ ctx.fillStyle=isBot?'#63331e':'#063747';
+ ctx.beginPath();
+ ctx.arc(xx,yy,r*.38,0,Math.PI*2);
+ ctx.fill();
 }
+
 function draw(){
+
  ctx.clearRect(0,0,W,H);
- const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#142d43');bg.addColorStop(1,'#050e18');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
- // میز چندلایه با لبه‌های فلزی، سطح براق و خطوط پرسپکتیو
- ctx.save();ctx.translate(cameraX,cameraY);
- ctx.shadowColor='#000b';ctx.shadowBlur=24;ctx.shadowOffsetY=14;
- ctx.fillStyle='#263c4d';ctx.beginPath();ctx.moveTo(235,65);ctx.lineTo(565,65);ctx.lineTo(800,995);ctx.lineTo(0,995);ctx.closePath();ctx.fill();
- ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
- const rail=ctx.createLinearGradient(0,80,0,990);rail.addColorStop(0,'#d5e4e6');rail.addColorStop(.18,'#597b88');rail.addColorStop(.55,'#263f50');rail.addColorStop(1,'#9bb6bd');
- ctx.fillStyle=rail;ctx.beginPath();ctx.moveTo(250,82);ctx.lineTo(550,82);ctx.lineTo(785,978);ctx.lineTo(15,978);ctx.closePath();ctx.fill();
- const table=ctx.createLinearGradient(0,105,0,965);table.addColorStop(0,'#258b98');table.addColorStop(.38,'#11677a');table.addColorStop(1,'#07364d');
- ctx.fillStyle=table;ctx.beginPath();ctx.moveTo(274,118);ctx.lineTo(526,118);ctx.lineTo(751,950);ctx.lineTo(49,950);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#b8ffff';ctx.lineWidth=5;ctx.stroke();
- // خطوط باریک طولی برای عمق بیشتر
- ctx.strokeStyle='#b9ffff22';ctx.lineWidth=2;
- for(let i=1;i<=8;i++){let y=118+i*92,half=126+i*25;ctx.beginPath();ctx.moveTo(400-half,y);ctx.lineTo(400+half,y);ctx.stroke();}
- ctx.strokeStyle='#d2ffff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(255,535);ctx.lineTo(545,535);ctx.stroke();
- ctx.beginPath();ctx.ellipse(400,535,75,62,0,0,Math.PI*2);ctx.stroke();
- ctx.strokeStyle='#d2ffff99';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(400,535,31,25,0,0,Math.PI*2);ctx.stroke();
- // دهانه‌های گل و قاب‌های محافظ
- ctx.fillStyle='#031722';rounded(344,105,112,28,12);rounded(295,930,210,35,15);
- ctx.strokeStyle='#72dce2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(344,108);ctx.lineTo(456,108);ctx.moveTo(295,946);ctx.lineTo(505,946);ctx.stroke();
- // انعکاس نور روی سطح
- const shine=ctx.createLinearGradient(275,130,570,900);shine.addColorStop(0,'#ffffff22');shine.addColorStop(.45,'#ffffff04');shine.addColorStop(1,'#ffffff00');
- ctx.fillStyle=shine;ctx.beginPath();ctx.moveTo(286,135);ctx.lineTo(318,135);ctx.lineTo(510,925);ctx.lineTo(475,925);ctx.closePath();ctx.fill();
- // پیچ‌های گوشه‌ی قاب
- ctx.fillStyle='#d7f4f4';[[260,145],[540,145],[65,925],[735,925]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();});
+
+ const bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#142d43');
+ bg.addColorStop(1,'#050e18');
+ ctx.fillStyle=bg;
+ ctx.fillRect(0,0,W,H);
+
+ ctx.save();
+ ctx.translate(cameraX,cameraY);
+
+ ctx.shadowColor='#000b';
+ ctx.shadowBlur=24;
+ ctx.shadowOffsetY=14;
+
+ ctx.fillStyle='#263c4d';
+ ctx.beginPath();
+ ctx.moveTo(235,65);
+ ctx.lineTo(565,65);
+ ctx.lineTo(800,995);
+ ctx.lineTo(0,995);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.shadowColor='transparent';
+ ctx.shadowBlur=0;
+ ctx.shadowOffsetY=0;
+
+ const rail=ctx.createLinearGradient(0,80,0,990);
+ rail.addColorStop(0,'#d5e4e6');
+ rail.addColorStop(.18,'#597b88');
+ rail.addColorStop(.55,'#263f50');
+ rail.addColorStop(1,'#9bb6bd');
+
+ ctx.fillStyle=rail;
+ ctx.beginPath();
+ ctx.moveTo(250,82);
+ ctx.lineTo(550,82);
+ ctx.lineTo(785,978);
+ ctx.lineTo(15,978);
+ ctx.closePath();
+ ctx.fill();
+
+ const table=ctx.createLinearGradient(0,105,0,965);
+ table.addColorStop(0,'#258b98');
+ table.addColorStop(.38,'#11677a');
+ table.addColorStop(1,'#07364d');
+
+ ctx.fillStyle=table;
+ ctx.beginPath();
+ ctx.moveTo(274,118);
+ ctx.lineTo(526,118);
+ ctx.lineTo(751,950);
+ ctx.lineTo(49,950);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.strokeStyle='#b8ffff';
+ ctx.lineWidth=5;
+ ctx.stroke();
+
+ ctx.strokeStyle='#b9ffff22';
+ ctx.lineWidth=2;
+
+ for(let i=1;i<=8;i++){
+  let y=118+i*92;
+  let half=126+i*25;
+  ctx.beginPath();
+  ctx.moveTo(400-half,y);
+  ctx.lineTo(400+half,y);
+  ctx.stroke();
+ }
+
+ ctx.strokeStyle='#d2ffff';
+ ctx.lineWidth=3;
+ ctx.beginPath();
+ ctx.moveTo(255,535);
+ ctx.lineTo(545,535);
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.ellipse(400,535,75,62,0,0,Math.PI*2);
+ ctx.stroke();
+
+ ctx.strokeStyle='#d2ffff99';
+ ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.ellipse(400,535,31,25,0,0,Math.PI*2);
+ ctx.stroke();
+
+ ctx.fillStyle='#031722';
+ rounded(344,105,112,28,12);
+ rounded(295,930,210,35,15);
+
+ ctx.strokeStyle='#72dce2';
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.moveTo(344,108);
+ ctx.lineTo(456,108);
+ ctx.moveTo(295,946);
+ ctx.lineTo(505,946);
+ ctx.stroke();
+
+ const shine=ctx.createLinearGradient(275,130,570,900);
+ shine.addColorStop(0,'#ffffff22');
+ shine.addColorStop(.45,'#ffffff04');
+ shine.addColorStop(1,'#ffffff00');
+
+ ctx.fillStyle=shine;
+ ctx.beginPath();
+ ctx.moveTo(286,135);
+ ctx.lineTo(318,135);
+ ctx.lineTo(510,925);
+ ctx.lineTo(475,925);
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.fillStyle='#d7f4f4';
+
+ [[260,145],[540,145],[65,925],[735,925]].forEach(([x,y])=>{
+  ctx.beginPath();
+  ctx.arc(x,y,5,0,Math.PI*2);
+  ctx.fill();
+ });
+
  ctx.restore();
- // Robot face and name
- ctx.fillStyle='#dceef3';ctx.font='bold 22px Arial';ctx.textAlign='center';ctx.fillText('ROBOT',400+cameraX,65+cameraY);
- const bx=px(robot,.17),by=py(.17);
- ctx.fillStyle='#101d2b';rounded(bx-43,by-29,86,55,18);
- ctx.fillStyle='#ffbd65';ctx.beginPath();ctx.arc(bx-14,by-3,6,0,7);ctx.arc(bx+14,by-3,6,0,7);ctx.fill();
- ctx.fillStyle='#52b7c5';rounded(bx-48,by+19,96,17,8);
- // puck
- const x=px(puck.x,puck.y),y=py(puck.y),r=13+puck.y*10;
- ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(x+4,y+8,r*1.2,r*.7,0,0,7);ctx.fill();
- let grad=ctx.createRadialGradient(x-r*.3,y-r*.4,2,x,y,r*1.5);grad.addColorStop(0,'#fff');grad.addColorStop(.5,'#b9d9e1');grad.addColorStop(1,'#435d6b');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+
+ // Robot
+ ctx.fillStyle='#dceef3';
+ ctx.font='bold 22px Arial';
+ ctx.textAlign='center';
+ ctx.fillText('ROBOT',400+cameraX,65+cameraY);
+
+ const bx=px(robot,.17);
+ const by=py(.17);
+
+ ctx.fillStyle='#101d2b';
+ rounded(bx-43,by-29,86,55,18);
+
+ ctx.fillStyle='#ffbd65';
+ ctx.beginPath();
+ ctx.arc(bx-14,by-3,6,0,7);
+ ctx.arc(bx+14,by-3,6,0,7);
+ ctx.fill();
+
+ ctx.fillStyle='#52b7c5';
+ rounded(bx-48,by+19,96,17);
+
+ // Puck
+ const x=px(puck.x,puck.y);
+ const y=py(puck.y);
+ const r=13+puck.y*10;
+
+ ctx.fillStyle='#0009';
+ ctx.beginPath();
+ ctx.ellipse(x+4,y+8,r*1.2,r*.7,0,0,7);
+ ctx.fill();
+
+ let grad=ctx.createRadialGradient(
+ x-r*.3,y-r*.4,2,x,y,r*1.5
+ );
+
+ grad.addColorStop(0,'#fff');
+ grad.addColorStop(.5,'#b9d9e1');
+ grad.addColorStop(1,'#435d6b');
+
+ ctx.fillStyle=grad;
+ ctx.beginPath();
+ ctx.arc(x,y,r,0,7);
+ ctx.fill();
+
  mallet(player,.84,false);
- // subtle first-person foreground rim
- const fg=ctx.createLinearGradient(0,850,0,1050);fg.addColorStop(0,'#07152200');fg.addColorStop(1,'#020912bb');ctx.fillStyle=fg;ctx.fillRect(0,850,800,200);
- if(shake>0){ctx.fillStyle='#ffffff';ctx.globalAlpha=shake/40;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;shake=Math.max(0,shake-1);}
+
+ const fg=ctx.createLinearGradient(0,850,0,1050);
+ fg.addColorStop(0,'#07152200');
+ fg.addColorStop(1,'#020912bb');
+ ctx.fillStyle=fg;
+ ctx.fillRect(0,850,800,200);
+
+ if(shake>0){
+  ctx.fillStyle='#ffffff';
+  ctx.globalAlpha=shake/40;
+  ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=1;
+  shake=Math.max(0,shake-1);
+ }
 }
-function loop(t){const dt=Math.min(.035,(t-last)/1000||0);last=t;update(dt);
- const targetCamX=player*8-puck.x*5,targetCamY=(puck.y-.5)*-9;
- cameraX+=(targetCamX-cameraX)*Math.min(1,dt*3);cameraY+=(targetCamY-cameraY)*Math.min(1,dt*3);
- draw();raf=requestAnimationFrame(loop);}
-function move(clientX){const r=canvas.getBoundingClientRect(),u=(clientX-r.left)/r.width;player=clamp((u-.5)*2,-.78,.78);}
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);move(e.clientX);});
-canvas.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')move(e.clientX);});
-$('start').onclick=()=>{if(you>=5||botScore>=5)reset();playing=true;$('message').textContent='بازی شروع شد؛ دفاع کن و گل بزن!';$('start').textContent='در حال بازی';};
+
+function loop(t){
+
+ const dt=Math.min(.035,(t-last)/1000||0);
+ last=t;
+
+ update(dt);
+
+ const targetCamX=player*8-puck.x*5;
+ const targetCamY=(puck.y-.5)*-9;
+
+ cameraX+=(targetCamX-cameraX)*Math.min(1,dt*3);
+ cameraY+=(targetCamY-cameraY)*Math.min(1,dt*3);
+
+ draw();
+
+ raf=requestAnimationFrame(loop);
+}
+
+function move(clientX){
+
+ const r=canvas.getBoundingClientRect();
+ const u=(clientX-r.left)/r.width;
+
+ player=clamp((u-.5)*2,-.78,.78);
+}
+
+canvas.addEventListener('pointerdown',e=>{
+ canvas.setPointerCapture(e.pointerId);
+ move(e.clientX);
+});
+
+canvas.addEventListener('pointermove',e=>{
+ if(e.buttons||e.pointerType==='touch')move(e.clientX);
+});
+
+// Start and difficulty selection
+$('start').onclick=()=>{
+ $('difficulty').classList.add('show');
+};
+
+window.startDifficulty=(level)=>{
+
+ difficulty=level;
+
+ $('difficulty').classList.remove('show');
+
+ if(you>=5||botScore>=5){
+  reset();
+ }
+
+ playing=true;
+
+ $('message').textContent=
+ level==='easy'?'درجه EASY انتخاب شد!':
+ level==='normal'?'درجه NORMAL انتخاب شد!':
+ 'درجه HARD انتخاب شد!';
+
+ $('start').textContent='در حال بازی';
+
+ document.body.classList.add('playing');
+};
+
 $('restart').onclick=reset;
-function onDeviceTilt(e){if(gyro&&e.gamma!=null)player=clamp(e.gamma/38,-.78,.78);}
+
+function onDeviceTilt(e){
+ if(gyro&&e.gamma!=null){
+  player=clamp(e.gamma/38,-.78,.78);
+ }
+}
+
 $('gyro').onclick=async()=>{
+
  if(gyro){
+
   gyro=false;
   $('gyro').textContent='فعال‌سازی ژیروسکوپ';
   $('message').textContent='ژیروسکوپ خاموش شد؛ کنترل لمسی فعاله.';
   return;
  }
+
  try{
-  if(typeof DeviceOrientationEvent==='undefined')throw new Error('unsupported');
-  if(typeof DeviceOrientationEvent.requestPermission==='function'){
-   const permission=await DeviceOrientationEvent.requestPermission();
-   if(permission!=='granted')throw new Error('denied');
+
+  if(typeof DeviceOrientationEvent==='undefined'){
+   throw new Error('unsupported');
   }
-  if(!gyroListenerReady){window.addEventListener('deviceorientation',onDeviceTilt);gyroListenerReady=true;}
+
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+
+   const permission=await DeviceOrientationEvent.requestPermission();
+
+   if(permission!=='granted'){
+    throw new Error('denied');
+   }
+  }
+
+  if(!gyroListenerReady){
+   window.addEventListener('deviceorientation',onDeviceTilt);
+   gyroListenerReady=true;
+  }
+
   gyro=true;
+
   $('gyro').textContent='خاموش‌کردن ژیروسکوپ';
   $('message').textContent='ژیروسکوپ روشن شد؛ برای خاموش‌کردنش دوباره همین دکمه رو بزن.';
+
  }catch(e){
+
   $('message').textContent='ژیروسکوپ در این مرورگر در دسترس نیست؛ با لمس صفحه بازی کن.';
  }
 };
-reset();if(!raf)raf=requestAnimationFrame(loop);
+
+reset();
+
+if(!raf){
+ raf=requestAnimationFrame(loop);
+}
+
 })();
 </script>
 
 <script>
-// UI-only wiring: the original game logic above remains unchanged.
 (()=>{
- const body=document.body;
- const start=document.getElementById('start');
- const gyro=document.getElementById('gyro');
- const restart=document.getElementById('restart');
- const gyroGame=document.getElementById('gyro-game');
- const restartGame=document.getElementById('restart-game');
- const you=document.getElementById('you'),bot=document.getElementById('botScore');
- const youGame=document.getElementById('you-game'),botGame=document.getElementById('bot-game');
- start.addEventListener('click',()=>body.classList.add('playing'));
- gyroGame.addEventListener('click',()=>gyro.click());
- restartGame.addEventListener('click',()=>{restart.click();start.click()});
- const sync=()=>{youGame.textContent=you.textContent;botGame.textContent=bot.textContent};
- new MutationObserver(sync).observe(you,{childList:true,characterData:true,subtree:true});
- new MutationObserver(sync).observe(bot,{childList:true,characterData:true,subtree:true});
- sync();
+const restart=document.getElementById('restart');
+const gyro=document.getElementById('gyro');
+
+const gyroGame=document.getElementById('gyro-game');
+const restartGame=document.getElementById('restart-game');
+
+const you=document.getElementById('you');
+const bot=document.getElementById('botScore');
+
+const youGame=document.getElementById('you-game');
+const botGame=document.getElementById('bot-game');
+
+gyroGame.addEventListener('click',()=>{
+ gyro.click();
+});
+
+restartGame.addEventListener('click',()=>{
+ restart.click();
+ document.getElementById('start').click();
+});
+
+const sync=()=>{
+ youGame.textContent=you.textContent;
+ botGame.textContent=bot.textContent;
+};
+
+new MutationObserver(sync).observe(you,{
+ childList:true,
+ characterData:true,
+ subtree:true
+});
+
+new MutationObserver(sync).observe(bot,{
+ childList:true,
+ characterData:true,
+ subtree:true
+});
+
+sync();
 })();
 </script>
-</body></html>
+
+</body>
+</html>
